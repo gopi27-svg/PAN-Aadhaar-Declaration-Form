@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAN-Aadhaar Declaration Form</title>
+    <style>
+        /* Base Color for Neumorphism - very light, desaturated blue-grey */
+        :root {
+            --neumorphic-bg: #E0E5EC;
+            --neumorphic-light-shadow: #FFFFFF;
+            --neumorphic-dark-shadow: #A7ADBA;
+            --text-color-primary: #333;
+            --text-color-secondary: #6B7280;
+            --accent-color: #6200EE; /* Deep Purple */
+            --accent-color-light: #BB86FC; /* Lighter Purple */
+            --success-color: #4CAF50;
+            --warning-color: #FF6B6B; /* Retain original warning color for distinctness */
+            --success-bg-tint: #D4EDDA; /* Lighter green for success background */
+            --error-bg-tint: #F8D7DA; /* Lighter red for error background */
+        }
+
+        /* General Body & Container Styling */
+        body {
+            font-family: 'Cambria', Georgia, "Times New Roman", Times, serif; /* Changed font to Cambria with fallbacks */
+            background-color: #f4ecf7; /* Teal background from PF.html */
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center vertically */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: var(--text-color-primary);
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        .container {
+            background-color: var(--neumorphic-bg); /* Kept original neumorphic bg for consistency */
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 15px var(--neumorphic-dark-shadow),
+                        -8px -8px 15px var(--neumorphic-light-shadow);
+            max-width: 800px;
+            width: 100%;
+            transition: all 0.5s ease-in-out;
+            position: relative; /* For absolute positioning of language dropdown */
+        }
+
+        /* Company Logo Styling */
+        .company-logo {
+          display: block;
+          margin: 0 auto 35px auto;
+          max-width: 590px;
+          height: auto;
+          border-radius: 45px;
+          box-shadow: 3px 3px 6px var(--neumorphic-dark-shadow),
+                      -3px -3px 6px var(--neumorphic-light-shadow);
+          transition: transform 0.3s ease;
+        }
+
+        .company-logo:hover {
+            transform: scale(1.02);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: Black;
+            font-size: 1em;
+        }
+        .language-selector select {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--neumorphic-bg);
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow);
+            color: var(--text-color-primary);
+            appearance: none; /* Remove default dropdown arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+            outline: none;
+        }
+        .language-selector select:focus {
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow),
+                        0 0 0 3px var(--accent-color-light); /* Focus ring */
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        h1 { font-size: 2.2em; }
+        h2 { font-size: 1.8em; }
+        h3 { font-size: 1.5em; }
+
+        .form-section, .thank-you-message-container { /* Renamed submission-message to thank-you-message-container */
+            background-color: var(--neumorphic-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: inset 5px 5px 10px var(--neumorphic-dark-shadow),
+                        inset -5px -5px 10px var(--neumorphic-light-shadow);
+            margin-bottom: 30px;
+            transition: all 0.4s ease-in-out;
+            opacity: 1;
+            max-height: fit-content;
+            overflow: visible;
+        }
+
+        /* **************************************************************************** */
+        /* IMPORTANT FIX: Ensure 'display: none;' is correctly applied and removed */
+        .form-section.hidden, .thank-you-message-container.hidden {
+            display: none; /* This ensures the element is truly hidden */
+            opacity: 0;
+            max-height: 0;
+            padding: 0 25px;
+            margin-bottom: 0;
+            overflow: hidden;
+        }
+        /* **************************************************************************** */
+
+        .form-section-content.hidden {
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--neumorphic-dark-shadow);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2), inset -2px -2px 5px rgba(255,255,255,0.7);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(145deg, var(--accent-color), var(--accent-color-light));
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Step Indicators */
+        .step-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .step-indicator {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--text-color-secondary);
+            background-color: var(--neumorphic-bg);
+            box-shadow: 3px 3px 6px var(--neumorphic-dark-shadow),
+                        -3px -3px 6px var(--neumorphic-light-shadow);
+            transition: all 0.3s ease;
+        }
+        .step-indicator.active {
+            color: var(--accent-color);
+            box-shadow: inset 3px 3px 6px var(--neumorphic-dark-shadow),
+                        inset -3px -3px 6px var(--neumorphic-light-shadow);
+        }
+        .step-indicator.completed {
+            color: var(--success-color);
+            box-shadow: inset 3px 3px 6px var(--neumorphic-dark-shadow),
+                        inset -3px -3px 6px var(--neumorphic-light-shadow);
+            background: linear-gradient(145deg, var(--success-color), #6dd5ed); /* Light blue for completed */
+            color: white; /* White text for completed indicators */
+        }
+
+
+        .info-content ul {
+            list-style: none; /* Remove default bullet points */
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .info-content ul li {
+            position: relative;
+            padding-left: 30px; /* Space for custom bullet */
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: var(--text-color-primary);
+        }
+
+        .info-content ul li::before {
+            content: '•'; /* Custom bullet point */
+            position: absolute;
+            left: 0;
+            font-size: 1.5em;
+            color: var(--accent-color); /* Bullet color */
+            top: -2px;
+        }
+
+        .important-note {
+            background-color: #fce4ec; /* Light pink background */
+            border-left: 5px solid var(--warning-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            color: var(--text-color-primary);
+            font-size: 0.95em;
+        }
+
+        .highlight-dark-red {
+            color: #C0392B; /* A darker, more prominent red */
+            font-weight: bold;
+        }
+
+        .acknowledgement-checkbox {
+            display: flex;
+            align-items: center;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            font-size: 1.05em;
+            color: Blue;
+            transition: all 0.3s ease; /* For smooth highlight transition */
+        }
+
+        .acknowledgement-checkbox input[type="checkbox"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+            background-color: var(--neumorphic-bg);
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow);
+            border: none;
+            margin-right: 15px;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            flex-shrink: 0; /* Prevent checkbox from shrinking */
+        }
+
+        .acknowledgement-checkbox input[type="checkbox"]:checked {
+            background-color: var(--accent-color);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3),
+                        inset -2px -2px 5px rgba(255,255,255,0.1);
+        }
+
+        .acknowledgement-checkbox input[type="checkbox"]:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2em;
+        }
+
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color-primary);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="file"] {
+            width: calc(100% - 24px); /* Account for padding */
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--neumorphic-bg);
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow);
+            color: var(--text-color-primary);
+            font-size: 1em;
+            outline: none;
+            transition: box-shadow 0.3s ease;
+        }
+         /* Style for file input button part */
+        .form-group input[type="file"]::-webkit-file-upload-button {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+            margin-right: 10px;
+            box-shadow: 3px 3px 6px var(--neumorphic-dark-shadow),
+                        -3px -3px 6px var(--neumorphic-light-shadow);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group input[type="file"]::-webkit-file-upload-button:hover {
+            background-color: var(--accent-color-light);
+            box-shadow: 5px 5px 10px var(--neumorphic-dark-shadow),
+                        -5px -5px 10px var(--neumorphic-light-shadow);
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="email"]:focus,
+        .form-group input[type="tel"]:focus {
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow),
+                        0 0 0 3px var(--accent-color-light); /* Focus ring */
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 25px;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: normal;
+            color: var(--text-color-primary);
+        }
+
+        .radio-group input[type="radio"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: var(--neumorphic-bg);
+            box-shadow: inset 2px 2px 5px var(--neumorphic-dark-shadow),
+                        inset -2px -2px 5px var(--neumorphic-light-shadow);
+            border: none;
+            margin-right: 10px;
+            position: relative;
+            outline: none;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .radio-group input[type="radio"]:checked {
+            background-color: var(--accent-color);
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3),
+                        inset -2px -2px 5px rgba(255,255,255,0.1);
+        }
+
+        .radio-group input[type="radio"]:checked::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            box-shadow: 6px 6px 12px var(--neumorphic-dark-shadow),
+                        -6px -6px 12px var(--neumorphic-light-shadow);
+            color: var(--text-color-primary);
+            background-color: var(--neumorphic-bg);
+        }
+
+        button.primary {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.3),
+                        -6px -6px 12px rgba(255,255,255,0.1);
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            box-shadow: inset 3px 3px 7px var(--neumorphic-dark-shadow),
+                        inset -3px -3px 7px var(--neumorphic-light-shadow);
+            transform: translateY(1px);
+        }
+
+        button.primary:active {
+            box-shadow: inset 3px 3px 7px rgba(0,0,0,0.4),
+                        inset -3px -3px 7px rgba(255,255,255,0.05);
+        }
+
+        .link-text {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .link-text a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .link-text a:hover {
+            color: var(--accent-color-light);
+            text-decoration: underline;
+        }
+
+        /* Thank You Message Styling (from PF.html, adapted) */
+        #thankYouMessage { /* Renamed from submission-message */
+           text-align: center;
+           padding: 50px 30px;
+           background-color: var(--neumorphic-bg); /* Kept neumorphic bg */
+           border-radius: 15px;
+           margin-top: 30px;
+           box-shadow: 8px 8px 16px var(--neumorphic-dark-shadow),
+                       -8px -8px 16px var(--neumorphic-light-shadow);
+           /* Added for attractive fade-in effect */
+           opacity: 0;
+           transform: translateY(20px);
+           animation: fadeInSlideUp 0.7s ease-out forwards;
+         }
+
+        /* Specific background for success/error states */
+        #thankYouMessage.success {
+            background-color: var(--success-bg-tint);
+        }
+
+        #thankYouMessage.error {
+            background-color: var(--error-bg-tint);
+        }
+
+
+        #thankYouMessage h3 {
+          font-size: 2.2em; /* Larger font size for h3 */
+          margin-bottom: 20px;
+          border-bottom: none;
+          padding-bottom: 0;
+          font-weight: 700;
+          /* Color will be set dynamically by JS based on success/error */
+        }
+
+        #thankYouMessage h3 .icon { /* Style for the emoji span */
+            font-size: 2.8em; /* Make emoji larger and more prominent */
+            display: block;
+            margin-bottom: 15px; /* Increased margin */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1); /* Subtle shadow for icon */
+        }
+
+        #thankYouMessage p {
+          font-size: 1.2em;
+          line-height: 1.7;
+          margin-bottom: 0; /* REMOVED margin-bottom to make it look good without a button */
+          color: var(--text-color-primary);
+        }
+        
+        /* Keyframe animation for fade-in and slide-up */
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+                border-radius: 15px;
+            }
+            .language-selector {
+                top: 10px;
+                right: 10px;
+            }
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.5em; }
+            h3 { font-size: 1.3em; }
+            .form-section, .thank-ou-message-container { /* Renamed */
+                padding: 15px;
+            }
+            .button-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            button {
+                width: 100%;
+            }
+            .radio-group {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            #thankYouMessage { /* Responsive adjustments for thank you message */
+                padding: 30px 15px;
+            }
+            #thankYouMessage h3 {
+                font-size: 1.8em;
+            }
+            #thankYouMessage p {
+                font-size: 1em;
+            }
+            .company-logo { max-width: 500px; margin-bottom: 50px; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 15px; }
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.5em; }
+            h3 { font-size: 1.3em; }
+            .form-section, .thank-you-message-container { /* Renamed */
+                padding: 15px;
+            }
+            .button-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            button {
+                width: 100%;
+            }
+            .radio-group {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            #thankYouMessage { /* Responsive adjustments for thank you message */
+                padding: 30px 15px;
+            }
+            #thankYouMessage h3 {
+                font-size: 1.8em;
+            }
+            #thankYouMessage p {
+                font-size: 1em;
+            }
+            .company-logo { max-width: 300px; margin-bottom: 30px; }
+        }
+        /* Add this CSS rule */
+        .invalid-field-highlight {
+            border: 2px solid var(--warning-color) !important; /* Red border for invalid fields */
+            box-shadow: 0 0 0 4px rgba(255, 0, 0, 0.2) !important; /* Soft red glow */
+        }
+
+        /* NEW: Highlight for the proceed button if checkbox not checked */
+        button.warning-highlight {
+            border: 2px solid var(--warning-color);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6),
+                        0 0 5px rgba(255, 0, 0, 0.3) inset;
+            animation: pulse-red 1s infinite alternate; /* Pulsing effect */
+        }
+
+        /* NEW: Highlight for the acknowledgment checkbox container */
+        .acknowledgement-checkbox.warning-highlight {
+            border: 2px solid var(--warning-color); /* Red border */
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.4); /* Soft red glow */
+            animation: pulse-red 1s infinite alternate; /* Pulsing effect */
+            padding: 5px; /* Add some padding to make the border visible */
+            border-radius: 10px; /* Match container border-radius */
+        }
+
+
+        @keyframes pulse-red {
+            from {
+                box-shadow: 0 0 10px rgba(255, 0, 0, 0.4),
+                            0 0 5px rgba(255, 0, 0, 0.2) inset;
+            }
+            to {
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.8),
+                            0 0 8px rgba(255, 0, 0, 0.4) inset;
+            }
+        }
+        /* ADDED: Styles for the "Submitting..." overlay/status */
+        .loading-overlay {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent dark overlay */
+            z-index: 1000; /* Ensure it's on top */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            font-size: 1.5em;
+            text-align: center;
+            border-radius: 20px; /* Match container border-radius */
+            backdrop-filter: blur(5px); /* Optional: blur background */
+            -webkit-backdrop-filter: blur(5px); /* Safari support */
+        }
+
+        .loading-overlay.active {
+            display: flex; /* Show when active */
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://i.postimg.cc/44S4b7jP/USDC-Theme.jpg" alt="Company Logo" class="company-logo">
+
+        <div class="language-selector">
+            <label for="languageSelect" data-key="selectLanguageLabel">Select Language:</label>
+            <select id="languageSelect">
+                <option value="english" selected>English</option>
+                <option value="kannada">ಕನ್ನಡ (Kannada)</option>
+                <option value="hindi">हिंदी (Hindi)</option>
+            </select>
+        </div>
+
+        <div id="formContentWrapper">
+            <div id="infoPage" class="form-section">
+                <h1 data-key="mainTitle">PAN-Aadhaar Declaration Form</h1>
+                <h2 data-key="importantInfoTitle">Important Information: PAN-Aadhaar Linking & Tax Deduction</h2>
+                <p data-key="importantInfoPara1">As per the Income Tax Department’s notification, linking your PAN (Permanent Account Number) with Aadhaar is <strong>mandatory</strong>. If not linked, your PAN will be considered <span class="highlight-dark-red">inoperative</span>, and the following rules will apply:</p>
+
+                <div class="info-content">
+                    <h3 data-key="whatHappensTitle">What Happens If PAN Is Not Linked With Aadhaar:</h3>
+                    <ul>
+                        <li data-key="point1">Your PAN will be marked as "<span class="highlight-dark-red">Inoperative</span>" by the Income Tax Department.</li>
+                        <li data-key="point2"><span class="highlight-dark-red">TDS (Tax Deducted at Source) will be deducted at a higher rate of 20%</span> (under Section 206AA of the Income Tax Act.)</li>
+                        <li data-key="point3">This will result in a <span class="highlight-dark-red">lower in-hand salary</span> due to the increased TDS deduction.</li>
+                        <li data-key="point4">You may face difficulties in filing Income Tax Returns (ITR) and claiming refunds.</li>
+                        <li data-key="point5">Your tax credit in Form 26AS and AIS may not reflect correctly.</li>
+                        <li data-key="point6"><strong>Delay in linking will not be considered as valid reason to reverse higher TDS deducted earlier.</strong></li>
+                        <li data-key="point7">You may also face compliance issues in other financial transactions (e.g., bank accounts, investments, etc.).</li>
+                    </ul>
+                </div>
+
+                <div class="acknowledgement-checkbox">
+                    <input type="checkbox" id="ackCheckbox">
+                    <label for="ackCheckbox" data-key="ackCheckboxLabel">I have read and understood the above PAN-Aadhaar guidelines.</label>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="primary" id="proceedButton" data-key="proceedButton" disabled>Proceed to Form</button>
+                </div>
+            </div>
+
+            <form id="panAadhaarForm">
+                <div id="formPage" class="form-section hidden">
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="step-indicators" id="stepIndicators">
+                        </div>
+
+                    <div id="step2" class="form-section-content">
+                        <h2 data-key="employeeDetailsTitle">Employee Details</h2>
+                        <div class="form-group">
+                            <label for="empcode" data-key="empCodeLabel">Employee Code</label>
+                            <input type="text" id="empcode" name="employeeCode" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fullname" data-key="fullNameLabel">Full Name</label>
+                            <input type="text" id="fullname" name="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact" data-key="contactNumberLabel">Contact Number</label>
+                            <input type="tel" id="contact" name="contactNumber" pattern="[0-9]{10}" placeholder="Enter 10-digit number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email" data-key="emailIdLabel">Email ID</label>
+                            <input type="email" id="email" name="emailId" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="button" id="backButtonStep2" data-key="backButton">Back</button>
+                            <button type="button" class="primary" id="nextButtonStep2" data-key="nextButton">Next</button>
+                        </div>
+                    </div>
+
+                    <div id="step3" class="form-section-content hidden">
+                        <h2 data-key="panAadhaarStatusTitle">PAN-Aadhaar Linking Status</h2>
+                        <div class="form-group">
+                            <label data-key="isPanLinkedLabel">Is your PAN linked with Aadhaar?</label>
+                            <div class="radio-group">
+                                <label>
+                                    <input type="radio" name="panLinkedStatus" value="Yes" id="panLinkedYes" required>
+                                    <span data-key="yesOption">Yes</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="panLinkedStatus" value="No" id="panLinkedNo">
+                                    <span data-key="noOption">No</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="button-group">
+                            <button type="button" id="backButtonStep3" data-key="backButton">Back</button>
+                            <button type="button" class="primary" id="nextButtonStep3" data-key="nextButton">Next</button>
+                        </div>
+                    </div>
+
+                    <div id="step4" class="form-section-content hidden">
+                        <h2 data-key="linkedDetailsTitle">Linked PAN-Aadhaar Details</h2>
+                        <p data-key="linkedDetailsPara">Please provide the details of your linked PAN and Aadhaar and upload the screenshot.</p>
+                        <div class="form-group">
+                            <label for="pan" data-key="panNumberLabel">PAN Number</label>
+                            <input type="text" id="pan" name="panNumber" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" maxlength="10" title="PAN should be 10 characters long, alphanumeric (e.g., ABCDE1234F)">
+                        </div>
+                        <div class="form-group">
+                            <label for="aadhaar" data-key="aadhaarNumberLabel">Aadhaar Number</label>
+                            <input type="text" id="aadhaar" name="aadhaarNumber" pattern="[0-9]{12}" maxlength="12" title="Aadhaar should be 12 digits long">
+                        </div>
+                        <div class="form-group">
+                            <label for="screenshotUpload" data-key="screenshotLabel">Attach Screenshot of Linked Status</label>
+                            <input type="file" id="screenshotUpload" name="linkedScreenshot" accept="image/*">
+                        </div>
+                        <div class="button-group">
+                            <button type="button" id="backButtonStep4" data-key="backButton">Back</button>
+                            <button type="submit" class="primary" id="submitDeclarationButton" data-key="submitDeclarationButton">Submit Declaration</button>
+                        </div>
+                    </div>
+
+                    <div id="step4b" class="form-section-content hidden">
+                        <!-- NEW: Fields for PAN/Aadhaar added here -->
+                        <h2 data-key="acknowledgeTitle">Acknowledge and Provide Details</h2>
+                        <div class="form-group">
+                            <label for="pan_no" data-key="panNumberLabel">PAN Number</label>
+                            <input type="text" id="pan_no" name="panNumber_no" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" maxlength="10" title="PAN should be 10 characters long, alphanumeric (e.g., ABCDE1234F)">
+                        </div>
+                        <div class="form-group">
+                            <label for="aadhaar_no" data-key="aadhaarNumberLabel">Aadhaar Number</label>
+                            <input type="text" id="aadhaar_no" name="aadhaarNumber_no" pattern="[0-9]{12}" maxlength="12" title="Aadhaar should be 12 digits long">
+                        </div>
+
+                        <!-- Original help text is preserved below -->
+                        <h2 data-key="helpLinkingTitle">Need Help Linking PAN with Aadhaar?</h2>
+                        <p data-key="helpLinkingPara1">If your PAN is not yet linked with Aadhaar, please follow the official step-by-step guide provided by the Income Tax Department. It's crucial to complete this to avoid higher TDS deductions.</p>
+                        <p class="link-text">
+                            <a href="https://www.incometax.gov.in/iec/foportal/help/how-to-link-aadhaar" target="_blank" data-key="helpLinkingPara2">👉 Click here to view: How to Link Aadhaar to PAN (Official Guide)</a>
+                        </p>
+                        <p data-key="helpLinkingPara3"><strong>Important:</strong> After successfully linking your PAN and Aadhaar, please re-visit this form and complete the declaration by providing the screenshot.</p>
+                        <div class="button-group">
+                            <button type="button" id="backButtonStep4b" data-key="backButton">Back</button>
+                            <button type="submit" class="primary" id="submitAcknowledgedButton" data-key="submitAcknowledgedButton">Submit (Acknowledged Not Linked)</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="thankYouMessage" class="thank-you-message-container hidden">
+            <h3><span class="icon"></span> <span id="thankYouTitleText" data-key="thankYouTitle"></span></h3>
+            <p id="submissionText"></p>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p data-key="submittingText">Submitting...</p>
+        </div>
+    </div>
+
+<script>
+    const formSections = document.querySelectorAll('.form-section'); // infoPage, formPage
+    const formContentSections = document.querySelectorAll('.form-section-content'); // step2, step3, step4, step4b
+    const progressBar = document.getElementById('progressBar');
+    const stepIndicatorsContainer = document.getElementById('stepIndicators');
+    const formContentWrapper = document.getElementById('formContentWrapper'); // Contains infoPage and formPage
+    const thankYouMessage = document.getElementById('thankYouMessage'); // Renamed from submissionMessage
+    const thankYouTitleText = document.getElementById('thankYouTitleText'); // New element for the title text
+    const submissionText = document.getElementById('submissionText');
+    const languageSelect = document.getElementById('languageSelect');
+    const ackCheckbox = document.getElementById('ackCheckbox');
+    const proceedButton = document.getElementById('proceedButton');
+    const panAadhaarForm = document.getElementById('panAadhaarForm');
+    const panLinkedYes = document.getElementById('panLinkedYes');
+    const panLinkedNo = document.getElementById('panLinkedNo');
+    const screenshotUpload = document.getElementById('screenshotUpload');
+    const loadingOverlay = document.getElementById('loadingOverlay'); // ADDED: Reference to loading overlay
+
+    let currentStep = 0; // 0: infoPage, 1: formPage (container for step2, step3, step4/4b)
+    let currentFormContentId = 'step2'; // Tracks the active content section within formPage
+
+    // Translation content (from your IT.html)
+    const translations = {
+        english: {
+            mainTitle: 'PAN-Aadhaar Declaration Form',
+            importantInfoTitle: 'Important Information: PAN-Aadhaar Linking & Tax Deduction',
+            importantInfoPara1: 'As per the Income Tax Department’s notification, linking your PAN (Permanent Account Number) with Aadhaar is **mandatory**. If not linked, your PAN will be considered <span class="highlight-dark-red">inoperative</span>, and the following rules will apply:',
+            whatHappensTitle: 'What Happens If PAN Is Not Linked With Aadhaar:',
+            point1: 'Your PAN will be marked as "<span class="highlight-dark-red">Inoperative</span>" by the Income Tax Department.',
+            point2: '<span class="highlight-dark-red">TDS (Tax Deducted at Source) will be deducted at a higher rate of 20%</span> (under Section 206AA of the Income Tax Act.)',
+            point3: 'This will result in a <span class="highlight-dark-red">lower in-hand salary</span> due to the increased TDS deduction.',
+            point4: 'You may face difficulties in filing Income Tax Returns (ITR) and claiming refunds.',
+            point5: 'Your tax credit in Form 26AS and AIS may not reflect correctly.',
+            point6: '**Delay in linking will not be considered as valid reason to reverse higher TDS deducted earlier.**',
+            point7: 'You may also face compliance issues in other financial transactions (e.g., bank accounts, investments, etc.).',
+            ackCheckboxLabel: 'I have read and understood the above PAN-Aadhaar guidelines.',
+            proceedButton: 'Proceed to Form',
+            employeeDetailsTitle: 'Employee Details',
+            empCodeLabel: 'Employee Code',
+            fullNameLabel: 'Full Name',
+            contactNumberLabel: 'Contact Number',
+            contactNumberPlaceholder: 'Enter 10-digit number',
+            emailIdLabel: 'Email ID',
+            selectLanguageLabel: 'Select Language:',
+            backButton: 'Back',
+            nextButton: 'Next',
+            panAadhaarStatusTitle: 'PAN-Aadhaar Linking Status',
+            isPanLinkedLabel: 'Is your PAN linked with Aadhaar?',
+            yesOption: 'Yes',
+            noOption: 'No',
+            linkedDetailsTitle: 'Linked PAN-Aadhaar Details',
+            linkedDetailsPara: 'Please provide the details of your linked PAN and Aadhaar and upload the screenshot.',
+            panNumberLabel: 'PAN Number',
+            aadhaarNumberLabel: 'Aadhaar Number',
+            screenshotLabel: 'Attach Screenshot of Linked Status',
+            submitDeclarationButton: 'Submit Declaration',
+            acknowledgeTitle: 'Acknowledge and Provide Details', // NEW
+            helpLinkingTitle: 'Need Help Linking PAN with Aadhaar?',
+            helpLinkingPara1: 'If your PAN is not yet linked with Aadhaar, please follow the official step-by-step guide provided by the Income Tax Department. It\'s crucial to complete this to avoid higher TDS deductions.',
+            helpLinkingPara2: '👉 Click here to view: How to Link Aadhaar to PAN (Official Guide)',
+            helpLinkingPara3: '**Important:** After successfully linking your PAN and Aadhaar, please re-visit this form and complete the declaration by providing the screenshot.',
+            submitAcknowledgedButton: 'Submit (Acknowledged Not Linked)',
+            thankYouTitle: 'Thank You!',
+            submissionTextSuccess: 'Your PAN-Aadhaar declaration has been successfully submitted. Thank you for your time.',
+            submissionTextAcknowledged: 'Your acknowledgement of unlinked PAN-Aadhaar has been submitted. Please link them soon! Thank you for your time.',
+            submissionTextError: 'There was an issue with your submission. Please try again.',
+            thankYouForYourTime: 'Thank you for your time.', // New key
+            alertAckCheckbox: 'Please confirm you have read the PAN-Aadhaar guidelines.',
+            alertPanLinked: 'Please select if your PAN is linked with Aadhaar.',
+            alertScreenshotRequired: 'is required.', // Added this as it was missing in original IT.html translation keys
+            submittingText: 'Submitting...' // ADDED: New translation key for submitting status
+        },
+        kannada: {
+            mainTitle: 'ಪ್ಯಾನ್-ಆಧಾರ್ ಘೋಷಣಾ ಫಾರ್ಮ್',
+            importantInfoTitle: 'ಪ್ರಮುಖ ಮಾಹಿತಿ: ಪ್ಯಾನ್-ಆಧಾರ್ ಲಿಂಕ್ ಮತ್ತು ತೆರಿಗೆ ಕಡಿತ',
+            importantInfoPara1: 'ಆದಾಯ ತೆರಿಗೆ ಇಲಾಖೆಯ ಅಧಿಸೂಚನೆಯ ಪ್ರಕಾರ, ನಿಮ್ಮ ಪ್ಯಾನ್ (ಶಾಶ್ವತ ಖಾತೆ ಸಂಖ್ಯೆ) ಅನ್ನು ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಮಾಡುವುದು **ಕಡ್ಡಾಯ**. ಲಿಂಕ್ ಮಾಡದಿದ್ದರೆ, ನಿಮ್ಮ ಪ್ಯಾನ್ ಅನ್ನು <span class="highlight-dark-red">ನಿಷ್ಕ್ರಿಯ</span> ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಈ ಕೆಳಗಿನ ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆ:',
+            whatHappensTitle: 'ಪ್ಯಾನ್ ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಮಾಡದಿದ್ದರೆ ಏನಾಗುತ್ತದೆ:',
+            point1: 'ನಿಮ್ಮ ಪ್ಯಾನ್ ಅನ್ನು ಆದಾಯ ತೆರಿಗೆ ಇಲಾಖೆಯಿಂದ "<span class="highlight-dark-red">ನಿಷ್ಕ್ರಿಯ</span>" ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.',
+            point2: '<span class="highlight-dark-red">ಟಿಡಿಎಸ್ (ಮೂಲದಲ್ಲಿ ತೆರಿಗೆ ಕಡಿತ) ಅನ್ನು 20% ರಷ್ಟು ಹೆಚ್ಚಿನ ದರದಲ್ಲಿ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ</span> (ಆದಾಯ ತೆರಿಗೆ ಕಾಯ್ದೆಯ ಸೆಕ್ಷನ್ 206AA ಅಡಿಯಲ್ಲಿ).',
+            point3: 'ಇದು ಹೆಚ್ಚಿದ ಟಿಡಿಎಸ್ ಕಡಿತದಿಂದಾಗಿ <span class="highlight-dark-red">ಕಡಿಮೆ ಇನ್-ಹ್ಯಾಂಡ್ ಸಂಬಳಕ್ಕೆ</span> ಕಾರಣವಾಗುತ್ತದೆ.',
+            point4: 'ಆದಾಯ ತೆರಿಗೆ ರಿಟರ್ನ್ಸ್ (ITR) ಸಲ್ಲಿಸಲು ಮತ್ತು ಮರುಪಾವತಿಗಳನ್ನು ಕ್ಲೈಮ್ ಮಾಡಲು ನಿಮಗೆ ತೊಂದರೆಗಳು ಎದುರಾಗಬಹುದು.',
+            point5: 'ಫಾರ್ಮ್ 26AS ಮತ್ತು AIS ನಲ್ಲಿ ನಿಮ್ಮ ತೆರಿಗೆ ಕ್ರೆಡಿಟ್ ಸರಿಯಾಗಿ ಪ್ರತಿಫಲಿಸದಿರಬಹುದು.',
+            point6: '**ಲಿಂಕ್ ಮಾಡುವಲ್ಲಿನ ವಿಳಂಬವನ್ನು ಹಿಂದೆ ಕಡಿತಗೊಳಿಸಿದ ಹೆಚ್ಚಿನ ಟಿಡಿಎಸ್ ಅನ್ನು ಹಿಂತಿರುಗಿಸಲು ಮಾನ್ಯ ಕಾರಣವೆಂದು ಪರಿಗಣಿಸಲಾಗುವುದಿಲ್ಲ.**',
+            point7: 'ಇತರ ಹಣಕಾಸು ವಹಿವಾಟುಗಳಲ್ಲಿ (ಉದಾಹರಣೆಗೆ, ಬ್ಯಾಂಕ್ ಖಾತೆಗಳು, ಹೂಡಿಕೆಗಳು, ಇತ್ಯಾದಿ) ಸಹ ನೀವು ಅನುಸರಣೆ ಸಮಸ್ಯೆಗಳನ್ನು ಎದುರಿಸಬಹುದು.',
+            ackCheckboxLabel: 'ನಾನು ಮೇಲಿನ ಪ್ಯಾನ್-ಆಧಾರ್ ಮಾರ್ಗಸೂಚಿಗಳನ್ನು ಓದಿದ್ದೇನೆ ಮತ್ತು ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದೇನೆ.',
+            proceedButton: 'ಫಾರ್ಮ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ',
+            employeeDetailsTitle: 'ಉದ್ಯೋಗಿ ವಿವರಗಳು',
+            empCodeLabel: 'ಉದ್ಯೋಗಿ ಕೋಡ್',
+            fullNameLabel: 'ಪೂರ್ಣ ಹೆಸರು',
+            contactNumberLabel: 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ',
+            contactNumberPlaceholder: '10-ಅಂಕಿಯ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ',
+            emailIdLabel: 'ಇಮೇಲ್ ಐಡಿ',
+            selectLanguageLabel: 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ:',
+            backButton: 'ಹಿಂದೆ',
+            nextButton: 'ಮುಂದೆ',
+            panAadhaarStatusTitle: 'ಪ್ಯಾನ್-ಆಧಾರ್ ಲಿಂಕ್ ಮಾಡುವ ಸ್ಥಿತಿ',
+            isPanLinkedLabel: 'ನಿಮ್ಮ ಪ್ಯಾನ್ ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಆಗಿದೆಯೇ?',
+            yesOption: 'ಹೌದು',
+            noOption: 'ಇಲ್ಲ',
+            linkedDetailsTitle: 'ಲಿಂಕ್ ಮಾಡಲಾದ ಪ್ಯಾನ್-ಆಧಾರ್ ವಿವರಗಳು',
+            linkedDetailsPara: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಲಿಂಕ್ ಮಾಡಲಾದ ಪ್ಯಾನ್ ಮತ್ತು ಆಧಾರ್ ವಿವರಗಳನ್ನು ಒದಗಿಸಿ ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+            panNumberLabel: 'ಪ್ಯಾನ್ ಸಂಖ್ಯೆ',
+            aadhaarNumberLabel: 'ಆಧಾರ್ ಸಂಖ್ಯೆ',
+            screenshotLabel: 'ಲಿಂಕ್ ಮಾಡಲಾದ ಸ್ಥಿತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಲಗತ್ತಿಸಿ',
+            submitDeclarationButton: 'ಘೋಷಣೆಯನ್ನು ಸಲ್ಲಿಸಿ',
+            acknowledgeTitle: 'ಒಪ್ಪಿಕೊಳ್ಳಿ ಮತ್ತು ವಿವರಗಳನ್ನು ಒದಗಿಸಿ', // NEW
+            helpLinkingTitle: 'ಪ್ಯಾನ್ ಅನ್ನು ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಮಾಡಲು ಸಹಾಯ ಬೇಕೇ?',
+            helpLinkingPara1: 'ನಿಮ್ಮ ಪ್ಯಾನ್ ಇನ್ನೂ ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಆಗದಿದ್ದರೆ, ದಯವಿಟ್ಟು ಆದಾಯ ತೆರಿಗೆ ಇಲಾಖೆ ಒದಗಿಸಿದ ಅಧಿಕೃತ ಹಂತ-ಹಂತದ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಅನುಸರಿಸಿ. ಹೆಚ್ಚಿನ ಟಿಡಿಎಸ್ ಕಡಿತಗಳನ್ನು ತಪ್ಪಿಸಲು ಇದನ್ನು ಪೂರ್ಣಗೊಳಿಸುವುದು ನಿರ್ಣಾಯಕವಾಗಿದೆ.',
+            helpLinkingPara2: '👉 ವೀಕ್ಷಿಸಲು ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ: ಆಧಾರ್ ಅನ್ನು ಪ್ಯಾನ್‌ಗೆ ಲಿಂಕ್ ಮಾಡುವುದು ಹೇಗೆ (ಅಧಿಕೃತ ಮಾರ್ಗರ್ಶ)',
+            helpLinkingPara3: '**ಪ್ರಮುಖ:** ನಿಮ್ಮ ಪ್ಯಾನ್ ಮತ್ತು ಆಧಾರ್ ಅನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಲಿಂಕ್ ಮಾಡಿದ ನಂತರ, ದಯವಿಟ್ಟು ಈ ಫಾರ್ಮ್‌ಗೆ ಮತ್ತೆ ಭೇಟಿ ನೀಡಿ ಮತ್ತು ಘೋಷಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.',
+            submitAcknowledgedButton: 'ಸಲ್ಲಿಸಿ (ಲಿಂಕ್ ಆಗಿಲ್ಲ ಎಂದು ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ)',
+            thankYouTitle: 'ಧನ್ಯವಾದಗಳು!',
+            submissionTextSuccess: 'ನಿಮ್ಮ ಪ್ಯಾನ್-ಆಧಾರ್ ಘೋಷಣೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಸಮಯಕ್ಕೆ ಧನ್ಯವಾದಗಳು.',
+            submissionTextAcknowledged: 'ನಿಮ್ಮ ಲಿಂಕ್ ಮಾಡದ ಪ್ಯಾನ್-ಆಧಾರ್‌ನ ಸ್ವೀಕೃತಿಯನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ಲಿಂಕ್ ಮಾಡಿ! ನಿಮ್ಮ ಸಮಯಕ್ಕೆ ಧನ್ಯವಾದಗಳು।' ,
+            submissionTextError: 'ನಿಮ್ಮ ಸಲ್ಲಿಕೆಯಲ್ಲಿ ಸಮಸ್ಯೆ ಇತ್ತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ।' ,
+            thankYouForYourTime: 'ನಿಮ್ಮ ಸಮಯಕ್ಕೆ ಧನ್ಯವಾದಗಳು.', // New key
+            alertAckCheckbox: 'ಪ್ಯಾನ್-ಆಧಾರ್ ಮಾರ್ಗಸೂಚಿಗಳನ್ನು ನೀವು ಓದಿದ್ದೀರಿ ಎಂದು ದೃಢೀಕರಿಸಿ.',
+            alertPanLinked: 'ನಿಮ್ಮ ಪ್ಯಾನ್ ಆಧಾರ್‌ನೊಂದಿಗೆ ಲಿಂಕ್ ಆಗಿದೆಯೇ ಎಂದು ಆಯ್ಕೆಮಾಡಿ।' ,
+            alertScreenshotRequired: 'ಅಗತ್ಯವಿದೆ।',
+            submittingText: 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...' // ADDED: New translation key for submitting status
+        },
+        hindi: {
+            mainTitle: 'पैन-आधार घोषणा फॉर्म',
+            importantInfoTitle: 'महत्वपूर्ण जानकारी: पैन-आधार लिंक और कर कटौती',
+            importantInfoPara1: 'आयकर विभाग की अधिसूचना के अनुसार, आपके पैन (स्थायी खाता संख्या) को आधार से जोड़ना **अनिवार्य** है। यदि लिंक नहीं किया गया, तो आपके पैन को <span class="highlight-dark-red">निष्क्रिय</span> माना जाएगा, और निम्नलिखित नियम लागू होंगे:',
+            whatHappensTitle: 'यदि पैन आधार से लिंक नहीं है तो क्या होगा:',
+            point1: 'आपके पैन को आयकर विभाग द्वारा "<span class="highlight-dark-red">निष्क्रिय</span>" चिह्नित किया जाएगा।',
+            point2: '<span class="highlight-dark-red">टीಡಿएस (स्रोत पर कर कटौती) 20% की उच्च दर पर काटा जाएगा</span> (आयकर अधिनियम की धारा 206AA के तहत)।',
+            point3: 'इससे बढ़े हुए टीडीएस कटौती के कारण <span class="highlight-dark-red">कम इन-हैंड वेतन</span> मिलेगा।',
+            point4: 'आपको आयकर रिटर्न (आईटीआर) दाखिल करने और रिफंड का दावा करने में कठिनाइयों का सामना करना पड़ सकता है।',
+            point5: 'फॉर्म 26AS और AIS में आपका टैक्स क्रेडिट सही ढंग से प्रतिबिंबित नहीं हो सकता है।',
+            point6: '**लिंक करने में देरी को पहले काटे गए उच्च टीडीएस को उलटने का वैध कारण नहीं माना जाएगा।**',
+            point7: 'आपको अन्य वित्तीय लेनदेन (जैसे, बैंक खाते, निवेश, आदि) में भी अनुपालन संबंधी समस्याओं का सामना करना पड़ सकता है।',
+            ackCheckboxLabel: 'मैंने उपरोक्त पैन-आधार दिशानिर्देशों को पढ़ा और समझा है।',
+            proceedButton: 'फॉर्म पर आगे बढ़ें',
+            employeeDetailsTitle: 'कर्मचारी विवरण',
+            empCodeLabel: 'कर्मचारी कोड',
+            fullNameLabel: 'पूरा नाम',
+            contactNumberLabel: 'संपर्क नंबर',
+            contactNumberPlaceholder: '10-अंकीय नंबर दर्ज करें',
+            emailIdLabel: 'ईमेल आईडी',
+            selectLanguageLabel: 'भाषा चुनें:',
+            backButton: 'वापस',
+            nextButton: 'अगला',
+            panAadhaarStatusTitle: 'पैन-आधार लिंकिंग स्थिति',
+            isPanLinkedLabel: 'क्या आपका पैन आधार से लिंक है?',
+            yesOption: 'हाँ',
+            noOption: 'नहीं',
+            linkedDetailsTitle: 'लिंक किए गए पैन-आधार विवरण',
+            linkedDetailsPara: 'कृपया अपने लिंक किए गए पैन और आधार का विवरण प्रदान करें और स्क्रीनशॉट अपलोड करें।',
+            panNumberLabel: 'पैन नंबर',
+            aadhaarNumberLabel: 'आधार नंबर',
+            screenshotLabel: 'लिंक की गई स्थिति का स्क्रीनशॉट संलग्न करें',
+            submitDeclarationButton: 'घोषणा जमा करें',
+            acknowledgeTitle: 'स्वीकार करें और विवरण प्रदान करें', // NEW
+            helpLinkingTitle: 'पैन को आधार से लिंक करने में सहायता चाहिए?',
+            helpLinkingPara1: 'यदि आपका पैन अभी तक आधार से लिंक नहीं है, तो कृपया आयकर विभाग द्वारा प्रदान किए गए आधिकारिक चरण-दर-चरण मार्गदर्शिका का पालन करें। उच्च टीडीएस कटौती से बचने के लिए इसे पूरा करना महत्वपूर्ण है।',
+            helpLinkingPara2: '👉 देखने के लिए यहां क्लिक करें: आधार को पैन से कैसे लिंक करें (आधिकारिक मार्गदर्शिका)',
+            helpLinkingPara3: '**महत्वपूर्ण:** अपने पैन और आधार को सफलतापूर्वक लिंक करने के बाद, कृपया इस फॉर्म पर फिर से आएं और स्क्रीनशॉट प्रदान करके घोषणा पूरी करें।',
+            submitAcknowledgedButton: 'जमा करें (अस्वीकृत नहीं लिंक किया गया)',
+            thankYouTitle: 'धन्यवाद!',
+            submissionTextSuccess: 'आपका पैन-आधार घोषणा सफलतापूर्वक जमा कर दी गई है। आपके समय के लिए धन्यवाद।',
+            submissionTextAcknowledged: 'आपके अनलिंक किए गए पैन-आधार की पावती जमा कर दी गई है। कृपया उन्हें जल्द ही लिंक करें! आपके समय के लिए धन्यवाद।',
+            submissionTextError: 'आपके सबमिशन में कोई समस्या थी। कृपया पुनः प्रयास करें।',
+            thankYouForYourTime: 'आपके समय के लिए धन्यवाद।', // New key
+            alertAckCheckbox: 'कृपया पुष्टि करें कि आपने पैन-आधार दिशानिर्देशों को पढ़ा है।',
+            alertPanLinked: 'कृपया चुनें कि आपका पैन आधार से लिंक है या नहीं।',
+            alertScreenshotRequired: 'आवश्यक है।',
+            submittingText: 'सबमिट कर रहा है...' // ADDED: New translation key for submitting status
+        }
+    };
+
+    // Function to apply translations
+    function applyTranslations(language) {
+        const currentTranslations = translations[language];
+        if (!currentTranslations) {
+            console.error('Translations not found for language:', language);
+            return;
+        }
+
+        document.querySelectorAll('[data-key]').forEach(element => {
+            const key = element.getAttribute('data-key');
+            if (currentTranslations[key]) {
+                if (element.tagName === 'INPUT' && element.hasAttribute('placeholder')) {
+                    element.placeholder = currentTranslations[key];
+                } else {
+                    element.innerHTML = currentTranslations[key];
+                }
+            }
+        });
+        document.getElementById('contact').placeholder = currentTranslations.contactNumberPlaceholder;
+        document.querySelector('#loadingOverlay p').textContent = currentTranslations.submittingText;
+    }
+
+    function initializeStepIndicators() {
+        stepIndicatorsContainer.innerHTML = '';
+        const effectiveFormStepsCount = 3;
+        for (let i = 0; i < effectiveFormStepsCount; i++) {
+            const indicator = document.createElement('div');
+            indicator.classList.add('step-indicator');
+            indicator.textContent = i + 1;
+            stepIndicatorsContainer.appendChild(indicator);
+        }
+        updateStepIndicators();
+    }
+
+    function updateProgress() {
+        let progressPercentage = 0;
+        if (currentStep !== 0) {
+            let currentProgressIndex = -1;
+            if (currentFormContentId === 'step2') currentProgressIndex = 0;
+            else if (currentFormContentId === 'step3') currentProgressIndex = 1;
+            else if (currentFormContentId === 'step4' || currentFormContentId === 'step4b') currentProgressIndex = 2;
+            if (currentProgressIndex !== -1) {
+                progressPercentage = ((currentProgressIndex + 1) / 3) * 100;
+            }
+        }
+        progressBar.style.width = progressPercentage + '%';
+        updateStepIndicators();
+    }
+
+    function updateStepIndicators() {
+        if (currentStep === 0) return;
+        const indicators = document.querySelectorAll('.step-indicator');
+        let activeFormContentIndex = -1;
+        if (currentFormContentId === 'step2') activeFormContentIndex = 0;
+        else if (currentFormContentId === 'step3') activeFormContentIndex = 1;
+        else if (currentFormContentId === 'step4' || currentFormContentId === 'step4b') activeFormContentIndex = 2;
+        indicators.forEach((indicator, index) => {
+            indicator.classList.remove('active', 'completed');
+            if (index < activeFormContentIndex) {
+                indicator.classList.add('completed');
+            } else if (index === activeFormContentIndex) {
+                indicator.classList.add('active');
+            }
+        });
+    }
+
+    function showPage(stepIndex) {
+        formSections.forEach((section, index) => {
+            section.classList.toggle('hidden', index !== stepIndex);
+        });
+        thankYouMessage.classList.add('hidden');
+        updateProgress();
+    }
+
+    function showFormContentStep(contentId) {
+        formContentSections.forEach(section => {
+            section.classList.add('hidden');
+        });
+        document.getElementById(contentId).classList.remove('hidden');
+        currentFormContentId = contentId;
+        updateProgress();
+    }
+
+    function validateStep(stepId) {
+        const currentSection = document.getElementById(stepId);
+        const inputs = currentSection.querySelectorAll('input[required]');
+        let isValid = true;
+        document.querySelectorAll('.invalid-field-highlight').forEach(el => el.classList.remove('invalid-field-highlight'));
+        if (stepId === 'step3' && !document.querySelector('input[name="panLinkedStatus"]:checked')) {
+            alert(translations[languageSelect.value].alertPanLinked);
+            return false;
+        }
+        for (const input of inputs) {
+            if (!input.checkValidity()) {
+                isValid = false;
+                input.classList.add('invalid-field-highlight');
+                input.reportValidity();
+                break; 
+            }
+        }
+        return isValid;
+    }
+
+    function nextStep() {
+        if (currentStep === 0) {
+            if (!ackCheckbox.checked) {
+                alert(translations[languageSelect.value].alertAckCheckbox);
+                proceedButton.classList.add('warning-highlight');
+                ackCheckbox.parentNode.classList.add('warning-highlight');
+                return;
+            }
+            proceedButton.classList.remove('warning-highlight');
+            ackCheckbox.parentNode.classList.remove('warning-highlight');
+            currentStep = 1;
+            showPage(currentStep);
+            showFormContentStep('step2');
+            initializeStepIndicators();
+        } else if (currentStep === 1) {
+            if (!validateStep(currentFormContentId)) return;
+            if (currentFormContentId === 'step2') {
+                showFormContentStep('step3');
+            } else if (currentFormContentId === 'step3') {
+                const linkedStatus = document.querySelector('input[name="panLinkedStatus"]:checked').value;
+                showFormContentStep(linkedStatus === 'Yes' ? 'step4' : 'step4b');
+            }
+        }
+    }
+
+    function prevStep() {
+        if (currentFormContentId === 'step2') {
+            currentStep = 0;
+            showPage(currentStep);
+        } else if (currentFormContentId === 'step3') {
+            showFormContentStep('step2');
+        } else if (currentFormContentId === 'step4' || currentFormContentId === 'step4b') {
+            showFormContentStep('step3');
+        }
+    }
+
+    function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function resetSubmitButtonState() {
+        document.querySelectorAll('button[type="submit"]').forEach(button => {
+            button.disabled = false;
+        });
+    }
+
+    function onSuccess(response) {
+        loadingOverlay.classList.remove('active');
+        formContentWrapper.classList.add('hidden');
+        thankYouMessage.classList.remove('hidden', 'success', 'error');
+        const selectedLanguage = languageSelect.value;
+        const thankYouH3 = thankYouMessage.querySelector('h3');
+        const iconSpan = thankYouH3.querySelector('.icon');
+
+        if (response.status === 'SUCCESS' || response.status === 'ACKNOWLEDGED') {
+            thankYouMessage.classList.add('success');
+            thankYouTitleText.textContent = translations[selectedLanguage].thankYouTitle;
+            thankYouH3.style.color = (response.status === 'SUCCESS') ? 'var(--success-color)' : 'var(--accent-color)';
+            iconSpan.innerHTML = (response.status === 'SUCCESS') ? '&#x1F389;' : '&#x1F4DD;';
+            submissionText.textContent = (response.status === 'SUCCESS') 
+                ? translations[selectedLanguage].submissionTextSuccess 
+                : translations[selectedLanguage].submissionTextAcknowledged;
+        } else {
+            thankYouMessage.classList.add('error');
+            thankYouTitleText.textContent = "Error";
+            submissionText.textContent = translations[selectedLanguage].submissionTextError + " " + (response.message || '');
+            thankYouH3.style.color = 'var(--warning-color)';
+            iconSpan.innerHTML = '&#x1F622;';
+        }
+        panAadhaarForm.reset();
+        currentStep = 0;
+        ackCheckbox.checked = false;
+        proceedButton.disabled = true;
+        resetSubmitButtonState();
+    }
+
+    function onFailure(error) {
+        loadingOverlay.classList.remove('active');
+        formContentWrapper.classList.add('hidden');
+        thankYouMessage.classList.remove('hidden', 'success', 'error');
+        const selectedLanguage = languageSelect.value;
+        thankYouMessage.classList.add('error');
+        thankYouMessage.querySelector('h3 .icon').innerHTML = '&#x1F622;';
+        thankYouMessage.querySelector('h3').style.color = 'var(--warning-color)';
+        thankYouTitleText.textContent = "Error";
+        submissionText.textContent = `${translations[selectedLanguage].submissionTextError} ${error.message}`;
+        resetSubmitButtonState();
+    }
+
+    // =================================================================================
+    // >>>>>>>> THIS IS THE ONLY PART THAT HAS BEEN CHANGED <<<<<<<<<<
+    // =================================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHdH6qMZbHKwefH3GfoV4_HcT1ViUkT_GIeV8Nd8LNpiD5Y_AQIcVNF_kkP5myOuOAYA/exec";
+
+    panAadhaarForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        if (!validateStep(currentFormContentId)) return;
+
+        const submitButton = event.submitter;
+        loadingOverlay.classList.add('active');
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const panLinkedStatus = document.querySelector('input[name="panLinkedStatus"]:checked').value;
+            const formData = {
+                employeeCode: document.getElementById('empcode').value,
+                fullName: document.getElementById('fullname').value,
+                contactNumber: document.getElementById('contact').value,
+                emailId: document.getElementById('email').value,
+                panLinkedStatus: panLinkedStatus,
+                panNumber: '',
+                aadhaarNumber: '',
+                linkedScreenshot: null
+            };
+
+            if (panLinkedStatus === 'Yes') {
+                formData.panNumber = document.getElementById('pan').value;
+                formData.aadhaarNumber = document.getElementById('aadhaar').value;
+                if (screenshotUpload.files.length > 0) {
+                    formData.linkedScreenshot = await readFileAsBase64(screenshotUpload.files[0]);
+                }
+            } else { // 'No'
+                formData.panNumber = document.getElementById('pan_no').value;
+                formData.aadhaarNumber = document.getElementById('aadhaar_no').value;
+            }
+
+            // This 'fetch' command sends the data to your web app URL
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                body: JSON.stringify(formData),
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8",
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Network response error: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            onSuccess(result);
+
+        } catch (error) {
+            console.error('Submission failed:', error);
+            onFailure(error);
+        }
+    });
+    // =================================================================================
+    // >>>>>>>> END OF THE CHANGED SECTION <<<<<<<<<<
+    // =================================================================================
+
+    const panYesInput = document.getElementById('pan');
+    const aadhaarYesInput = document.getElementById('aadhaar');
+    const panNoInput = document.getElementById('pan_no');
+    const aadhaarNoInput = document.getElementById('aadhaar_no');
+
+    panLinkedYes.addEventListener('change', function() {
+        if (this.checked) {
+            panYesInput.required = true;
+            aadhaarYesInput.required = true;
+            screenshotUpload.required = true;
+            panNoInput.required = false;
+            aadhaarNoInput.required = false;
+        }
+    });
+
+    panLinkedNo.addEventListener('change', function() {
+        if (this.checked) {
+            panYesInput.required = false;
+            aadhaarYesInput.required = false;
+            screenshotUpload.required = false;
+            panNoInput.required = true;
+            aadhaarNoInput.required = true;
+        }
+    });
+
+    ackCheckbox.addEventListener('change', function() {
+        proceedButton.disabled = !this.checked;
+        if (this.checked) {
+            proceedButton.classList.remove('warning-highlight');
+            ackCheckbox.parentNode.classList.remove('warning-highlight');
+        }
+    });
+
+    // Navigation buttons
+    proceedButton.addEventListener('click', nextStep);
+    document.getElementById('backButtonStep2').addEventListener('click', prevStep);
+    document.getElementById('nextButtonStep2').addEventListener('click', nextStep);
+    document.getElementById('backButtonStep3').addEventListener('click', prevStep);
+    document.getElementById('nextButtonStep3').addEventListener('click', nextStep);
+    document.getElementById('backButtonStep4').addEventListener('click', prevStep);
+    document.getElementById('backButtonStep4b').addEventListener('click', prevStep);
+    languageSelect.addEventListener('change', () => applyTranslations(languageSelect.value));
+
+    // Initial load
+    showPage(0);
+    applyTranslations(languageSelect.value);
+
+</script>
+
+</body>
+</html>
